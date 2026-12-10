@@ -7,6 +7,7 @@ function resetGame() {
   resetPlayer();
   resetEnemies();
   resetBars(); 
+  resetBullets();            // １０-５
   reset8();  
   score = 0;
 }
@@ -49,6 +50,8 @@ function update(dt) {
   collideWithEnemies(prevBottom);
   updateBars(dt);           // ９-５
   collideWithBars();        // ９-５
+  updateBullets(dt);        // １０-５
+  collideBullets();         // １０-５
   update8(dt);
   collideWith8(prevBottom);
   if (player.hp <= 0) {
@@ -91,6 +94,8 @@ function draw() {
   drawBars();               // ９-５
   drawPlayer();
   drawCannon();             // ９-６
+  drawBullets();            // １０-５
+  drawBullets();            // １０-５
   drawHud();
   draw8();
   if (gameState === "pause") {

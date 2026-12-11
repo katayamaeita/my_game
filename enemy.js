@@ -1,7 +1,16 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
 
 const MAX_ENEMIES = 6;   // 敵は、同時にこの数まで
- 
+
+// 爆発用の設定（1コマ 64x64px、横8コマ、1コマの表示時間 0.05秒）
+const EXPLOSION_FRAME_W = 64;
+const EXPLOSION_FRAME_H = 64;
+const EXPLOSION_FRAMES = 8;
+const EXPLOSION_FRAME_TIME = 0.05;
+
+const explosionImg = new Image();
+explosionImg.src = "explosion.png";
+
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx,vy = 0) {
   return { x: x,startX: x, y: floor.y - 32, w: 32, h: 32, vx: vx, vy: vy,alive: true };
@@ -9,6 +18,7 @@ function createEnemy(x, vx,vy = 0) {
 
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
 let enemies = [];
+let explosions = [];
 let spawnTimer = 0;   // 敵を出すタイマー
 let nextSpawn = 2;    // 次の敵を出すまでの時間（秒）
 let spTimer = 0;
@@ -17,6 +27,7 @@ let unTimer = 0;
 // 最初の敵を入れ直す（★ main.js の resetGame から呼ばれる）
 function resetEnemies() {
   enemies = [];
+  explosions = [];
   enemies.push(createEnemy(200, 80));
   enemies.push(createEnemy(380, -120));
   enemies.push(createEnemy(540, 60));
@@ -108,6 +119,9 @@ function collideWithEnemies(prevBottom) {
       enemy.alive = false;            // 倒した（状態を書き換える）
       score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
       stomped = true;
+
+      // 倒した敵の中心に爆発を出す
+      spawnExplosion(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2);
       }
     }
     
@@ -122,9 +136,46 @@ function collideWithEnemies(prevBottom) {
     }
   }
   enemies = enemies.filter((enemy) => enemy.alive);   // 生きている敵だけを残す
-  
 }  
-   
+
+// 爆発を発生させる関数
+function spawnExplosion(x, y) {
+  explosions.push({
+    x: x,
+    y: y,
+    timer: 0,
+    frameIndex: 0
+  });
+}
+
+ // 爆発のコマを進める（最後のコマを超えたら配列から外す）
+function updateExplosions(dt) {
+  for (const exp of explosions) {
+    exp.timer += dt;
+    if (exp.timer >= EXPLOSION_FRAME_TIME) {
+      exp.timer = 0;
+      exp.frameIndex += 1;
+    }
+  }
+  explosions = explosions.filter((exp) => exp.frameIndex < EXPLOSION_FRAMES);
+}
+
+// 爆発を描く
+function drawExplosions() {
+  if (!explosionImg.complete || explosionImg.naturalWidth === 0) return;
+
+  for (const exp of explosions) {
+    const sx = exp.frameIndex * EXPLOSION_FRAME_W;
+    ctx.drawImage(
+      explosionImg,
+      sx, 0, EXPLOSION_FRAME_W, EXPLOSION_FRAME_H,
+      exp.x - EXPLOSION_FRAME_W / 2,
+      exp.y - EXPLOSION_FRAME_H / 2,
+      EXPLOSION_FRAME_W,
+      EXPLOSION_FRAME_H
+    );
+  }
+}  
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
   ctx.fillStyle = "#ff6b6b";

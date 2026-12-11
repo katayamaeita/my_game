@@ -48,6 +48,7 @@ function update(dt) {
   updatePlayer(dt);
   spawnEnemies(dt);
   updateEnemies(dt);
+  updateExplosions(dt);
   collideWithEnemies(prevBottom);
   updateBars(dt);           // ９-５
   collideWithBars();        // ９-５
@@ -94,6 +95,7 @@ function draw() {
     return;                 // タイトルでは、敵とプレイヤーは描かない
   }
   drawEnemies();
+  drawExplosions();
   drawBars();               // ９-５
   drawChasers();            // １０-６
   drawPlayer();

@@ -16,13 +16,16 @@ function createBullet(cx, cy, angle) {
     h: BULLET_SIZE,
     vx: Math.cos(angle) * BULLET_SPEED,   // 向き（長さ1）× 速さ
     vy: Math.sin(angle) * BULLET_SPEED,
-    alive: true
+    alive: true,
+    startx:cx - BULLET_SIZE / 2,
+    starty:cy - BULLET_SIZE / 2
   };
 }
 
 // ② 入れる
 let bullets = [];
 let shootTimer = 0;   // 次に撃てるまでの残り時間（タイマーの形・続ける）
+const maxmeter = 80;
 
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBullets() {
@@ -50,6 +53,8 @@ canvas.addEventListener("pointerdown", () => {
   }
 });
 
+
+
 // ③ 動かす：全部の弾を進め、画面の外に出た弾は外す
 function updateBullets(dt) {
   if (shootTimer > 0) {
@@ -58,6 +63,12 @@ function updateBullets(dt) {
   for (const b of bullets) {
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
+
+    const dist = Math.hypot(b.x - b.startx, b.y - b.starty);
+
+    if(dist >= maxmeter){
+      b.alive = false;   // 距離判定
+    }
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
       b.alive = false;   // 画面の外
     }
@@ -83,7 +94,7 @@ function collideBullets() {
 function drawBullets() {
   ctx.fillStyle = "#ffd166";
   for (const b of bullets) {
-    ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillRect(b.x, b.y, b.w, b.h);
   }
   ctx.fillStyle = "#e8eeff";
   ctx.fillText("弾 = " + bullets.length, 10, 60);

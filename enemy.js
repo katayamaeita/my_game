@@ -48,14 +48,15 @@ function spawnEnemies(dt) {
     if (enemies.length < MAX_ENEMIES) {
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        enemies.push(createEnemy(0, 100));                    // 左の端から、右へ
+        enemies.push(createEnemy(camera.x, 100));                      // 画面の左の端から、右へ（１１-５）                    // 左の端から、右へ
       } else {
-        enemies.push(createEnemy(canvas.width - 32, -100));   // 右の端から、左へ
+        enemies.push(createEnemy(camera.x + canvas.width - 32, -100)); // 画面の右の端から、左へ（１１-５）
       }
     }
+  }
     spawnTimer = 0;
     nextSpawn = 1 + Math.random() * 2;   // 次は 1〜3 秒のどれか
-  }
+}
   if (spTimer >= 5) {
     if (enemies.length < MAX_ENEMIES) {
       const special = createEnemy(300, 80);  //見張りの敵初期,位置から左右に80px
@@ -72,7 +73,6 @@ function spawnEnemies(dt) {
     }
     unTimer = 0;
   }
-}
  
 
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
@@ -84,8 +84,8 @@ function updateEnemies(dt) {
       enemy.x = 0;
       enemy.vx = -enemy.vx;
     }
-    if (enemy.x + enemy.w > canvas.width) {
-      enemy.x = canvas.width - enemy.w;
+    if (enemy.x + enemy.w > STAGE_W) {      // ステージの右の端（１１-５）
+      enemy.x = STAGE_W - enemy.w;
       enemy.vx = -enemy.vx;
     }
     if(enemy.type === "look"){

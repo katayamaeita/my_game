@@ -29,9 +29,9 @@ function resetEnemies() {
   enemies = [];
   explosions = [];
   enemies.push(createEnemy(200, 80));
-  enemies.push(createEnemy(380, -120));
-  enemies.push(createEnemy(540, 60));
-  const special = createEnemy(300, 80);  //見張りの敵初期,位置から左右に80px
+  enemies.push(createEnemy(720, -120));
+  enemies.push(createEnemy(500, 60));
+  const special = createEnemy(1400, 50);  //見張りの敵初期,位置から左右に80px
   special.type="look";
   enemies.push(special);
   // ↑ 授業でくじの敵を足した人は、その行（const special = … から enemies.push(special); まで）もここへ
@@ -56,25 +56,24 @@ function spawnEnemies(dt) {
   }
     spawnTimer = 0;
     nextSpawn = 1 + Math.random() * 2;   // 次は 1〜3 秒のどれか
-}
+
   if (spTimer >= 5) {
     if (enemies.length < MAX_ENEMIES) {
-      const special = createEnemy(300, 80);  //見張りの敵初期,位置から左右に80px
+      const special = createEnemy(1400, 80);  //見張りの敵初期,位置から左右に80px
       special.type="look";
       enemies.push(special);
     }
     spTimer = 0;
   }
-  if (unTimer >= 10) {
+  if (unTimer >= 5) {
     if (enemies.length < MAX_ENEMIES) {
-      const unique = createEnemy(0, 100, -JUMP_SPEED * 0.8);
+      const unique = createEnemy(camera.x + 80, 100, -JUMP_SPEED * 0.8);
       unique.type = "jump";
       enemies.push(unique);
     }
     unTimer = 0;
-  }
- 
-
+  } 
+}
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
   for (const enemy of enemies) {
@@ -88,6 +87,26 @@ function updateEnemies(dt) {
       enemy.x = STAGE_W - enemy.w;
       enemy.vx = -enemy.vx;
     }
+
+    for (const b of blocksOf()) {
+    if (aabb(enemy, b)) {
+      if (enemy.vx > 0) {
+        enemy.vx = -enemy.vx;    // 右へ動いていた：ブロックの左に戻す
+      } else if (enemy.vx < 0) {
+        enemy.vx = -enemy.vx;          // 左へ動いていた：ブロックの右に戻す
+      }
+    }
+    if (aabb(enemy, b)) {
+      if (enemy.vy > 0) {
+        enemy.y = b.y - enemy.h;     // 落ちていた：ブロックの上に乗せる
+        enemy.vy = 0;
+      } else if (enemy.vy < 0) {
+        enemy.y = b.y + b.h;          // 上がっていた：ブロックの下に戻す
+        enemy.vy = 0;
+      }
+    }
+  }
+
     if(enemy.type === "look"){
       if(enemy.x > enemy.startX + 80){
         enemy.x = enemy.startX + 80

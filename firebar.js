@@ -18,7 +18,7 @@ let bars = [];
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBars() {
   bars = [];
-  bars.push(createBar(320, 190, 1.5));
+  bars.push(createBar(1460, 190, 1.5));
 }
 
 // 1本の火の玉の場所を、四角（x・y・w・h）の配列にして返す（９-３の式）

@@ -14,7 +14,7 @@ let figure8s = [];
 
 function reset8() {
   figure8s = [];
-  figure8s.push(create8(320, 170, 2.0));
+  figure8s.push(create8(800, 170, 2.0));
 }
 
 function figure8Of(figure8) {

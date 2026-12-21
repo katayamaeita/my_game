@@ -25,7 +25,7 @@ function createBullet(cx, cy, angle) {
 // ② 入れる
 let bullets = [];
 let shootTimer = 0;   // 次に撃てるまでの残り時間（タイマーの形・続ける）
-const maxmeter = 80;
+const maxmeter = 400;
 
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBullets() {
